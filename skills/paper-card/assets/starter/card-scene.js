@@ -72,6 +72,19 @@ const overlays = makeOverlays($('sprinkles'));
 const overlay = () => overlays[DESIGNS[current].id];
 const live = () => DESIGNS[current].live;
 const paperReady = rasterize('paper', '').then(imgs => surf.right.setImages(imgs));
+// Safari (every iPhone browser, and Safari on Mac) layers the inside page's WebGL paper canvas and the
+// writing at the wrong depths: the message vanishes, or shows through the closed cover. There, bake the lit
+// paper once into a plain background picture and drop the canvas; card-engine.css keys off .baked-paper.
+const bakePaper = matchMedia('(pointer: coarse)').matches ||
+  /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(navigator.userAgent);
+if (bakePaper) document.documentElement.classList.add('baked-paper');
+if (bakePaper) paperReady.then(() => {
+  const c = surf.right.c, face = c.parentElement;
+  surf.right.draw();
+  face.style.background = `#fffefb url(${c.toDataURL('image/jpeg', .9)}) center / 100% 100% no-repeat`;
+  c.remove();
+  surf.right.frozen = true;
+});
 
 // lit thumbnails of every design (gallery tiles, video) — built lazily so card.html only rasterizes its own card
 let _thumbsPromise = null;
@@ -254,7 +267,7 @@ stage.addEventListener('click', () => {
 
 /* pointer: card tilt, light that skims the paper, overlay tilt + stir, design hooks */
 let lastPointer = null, lastMove = 0, lightRaf = 0, prevCardPt = null;
-function visibleLit() { return state === 'open' ? [surf.right, surf.left] : [surf.front]; }
+function visibleLit() { return state === 'open' ? [surf.right, surf.left].filter(x => !x.frozen) : [surf.front]; }
 function applyLight(cx, cy) {
   for (const s of visibleLit()) {
     const b = s.c.getBoundingClientRect(); if (b.width < 2) continue;

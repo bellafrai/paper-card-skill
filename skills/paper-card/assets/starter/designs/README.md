@@ -40,6 +40,6 @@ space its own region covers. For bigger motion, draw the part on `fxCtx` instead
 and draw it rotated each frame), and leave a hole-free background under it in the art.
 
 ## Trying a design
-Server: `python3 -m http.server 8765` in the project folder (usually already running).
-- Browser: `http://localhost:8765/dev.html?d=<id>&state=out` (`state` = sealed | out | open, add `&zoom=1` for a big front)
-- Screenshots: `node <skill>/scripts/preview.mjs <id> 8765` (see the skill's SKILL.md)
+Server: `python3 -m http.server 8765 --bind 127.0.0.1` in the project folder (any free port works; stop it when you're done).
+- Browser: `http://127.0.0.1:8765/dev.html?d=<id>&state=out` (`state` = sealed | out | open, add `&zoom=1` for a big front)
+- Screenshots: `node <skill>/scripts/preview.mjs <id> 8765 [card|quick|touch] [output-dir]` (see the skill's SKILL.md)

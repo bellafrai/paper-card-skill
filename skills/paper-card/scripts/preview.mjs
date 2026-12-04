@@ -7,9 +7,9 @@ import { setTimeout as delay } from 'node:timers/promises';
 
 const [selection, port = '8765', mode = 'card', output = tmpdir()] = process.argv.slice(2);
 const ids = [...new Set(selection?.split(',') ?? [])];
-if (!ids.length || ids.some(id => !/^[a-z][a-z0-9-]*$/i.test(id)) || !['card', 'quick'].includes(mode) ||
+if (!ids.length || ids.some(id => !/^[a-z][a-z0-9-]*$/i.test(id)) || !['card', 'quick', 'touch'].includes(mode) ||
     !/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535) {
-  console.error('Usage: node preview.mjs <id[,id...]> [port] [card|quick] [output-dir]');
+  console.error('Usage: node preview.mjs <id[,id...]> [port] [card|quick|touch] [output-dir]');
   process.exit(1);
 }
 const previewPage = new URL('http://127.0.0.1:' + port + '/dev.html');
@@ -144,7 +144,22 @@ async function preview(address, id) {
 
     stage = 'capture cover';
     const shots = [['front', await capture(tab, id)]];
-    if (mode === 'card') {
+    if (mode === 'touch') {
+      // glide the mouse in from the left edge to the card centre, then hold the button down there,
+      // so the design's pointer() and press() hooks run; the frame is taken while the button is held.
+      stage = 'test the interaction';
+      const box = await evaluate(tab, `(() => { Card.hoverOpen = false; const b = document.getElementById('frontArt').getBoundingClientRect();
+        return { x: b.left, y: b.top, w: b.width, h: b.height }; })()`);
+      const at = (fx, fy) => ({ x: box.x + box.w * fx, y: box.y + box.h * fy });
+      const mouse = (type, p, extra = {}) => tab.command('Input.dispatchMouseEvent', { type, x: p.x, y: p.y, ...extra });
+      for (let i = 0; i <= 12; i++) { await mouse('mouseMoved', at(.1 + .4 * i / 12, .45 + .1 * i / 12)); await delay(35); }
+      await mouse('mousePressed', at(.5, .55), { button: 'left', clickCount: 1 });
+      await delay(700);
+      shots.push(['touch', await capture(tab, id)]);
+      await mouse('mouseMoved', at(.5, .95), { button: 'left' }); // drag away so releasing never counts as a tap
+      await mouse('mouseReleased', at(.5, .95), { button: 'left', clickCount: 1 });
+    }
+    if (mode === 'card' || mode === 'touch') {
       stage = 'capture inside';
       await resize(tab, 1200, 900);
       await evaluate(tab, `(async () => {

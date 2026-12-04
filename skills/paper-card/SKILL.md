@@ -13,7 +13,8 @@ and the depth of stacked paper cut-outs. It stays recognisably *them* (2-4 liken
 Each card is one JavaScript file, `designs/<id>.js`, inside a **card project**: a folder holding the card engine
 (`card-engine.js`, `card-engine.css`, `card-scene.js`, `dev.html`). This skill ships the engine and five example
 cards in `assets/starter/`. Use the card project the user names. Otherwise create one (for example `./paper-cards`)
-with `scripts/new.sh`, which copies the starter in when the folder has no engine yet. Paths to `scripts/` and
+with `scripts/new.sh`, which copies the starter in when the folder has no engine yet (the five example cards come
+along as references; leave them, or drop one by deleting its file and its lines in `card-engine.js` and `dev.html`). Paths to `scripts/` and
 `references/` below are relative to this skill's folder.
 
 ## Speed: draft first, polish only on request
@@ -56,16 +57,21 @@ Give the inside the same treatment when it is part of the request.
    the starter design. For an existing design file use `scripts/register.sh <project-folder> <id>`.
    Draw into the 300 × 400 card, within the 9 px border. Plan the stack back to front with `L(n, ...)`.
    Prefix globals and SVG IDs with the design ID.
-3. Start one local server in the project folder with `python3 -m http.server <port> --bind 127.0.0.1`.
-   Run `node scripts/preview.mjs <id[,id...]> <port> [card|quick] [output-dir]` with Node 22+ and Chrome.
+3. Start one local server in the project folder, in the background:
+   `python3 -m http.server <port> --bind 127.0.0.1 &` (stop it when you're done, e.g. `pkill -f "http.server <port>"`).
+   Run `node scripts/preview.mjs <id[,id...]> <port> [card|quick|touch] [output-dir]` with Node 22+ and Chrome.
    Pass a comma-separated list for a batch. Each card has an isolated preview in one shared browser.
-   The default `card` captures the front and inside. Use `quick` for front-only iteration.
+   The default `card` captures the front and inside. Use `quick` for front-only iteration. `touch` also tests the
+   interaction: it glides the mouse onto the card, holds the button down and captures `<id>-touch.png` while held,
+   so your `pointer()` and `press()` hooks show (headless frames can still miss very short fx bursts).
    The live card is at `http://127.0.0.1:<port>/dev.html?d=<id>&state=out` (`state` = sealed | out | open).
+   Fill in `to` / `from` with the names the user gave (the inside signs "love, <from>").
 4. Read the per-card error if any card fails. Fix the failing design or registration and rerun its ID.
    Use the paths printed by the current run as the list of verified exports.
-   Check the screenshots, test the interaction on the live card and use the six quick checks and Gate 3.
+   Check the screenshots, test the interaction with `touch` mode (or on the live card in a browser) and use the
+   six quick checks in `references/quick-rules.md` and Gate 3 in `references/guardrails.md`.
    For polish, use the full review checklist and capture a second motion frame when useful with
-   `scripts/shots.sh <project-folder> <id> <port> cover` (macOS). Set `PAPER_CARD_CHROME` if Chrome is in
+   `scripts/shots.sh <project-folder> <id> <port> cover [output-dir]` (macOS). Set `PAPER_CARD_CHROME` if Chrome is in
    another location.
 5. Pair each source photo with its verified cover. Include the interior or a live preview and report
    measured preview time separately from the time spent making drafts.

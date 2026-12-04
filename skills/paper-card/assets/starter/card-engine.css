@@ -77,7 +77,13 @@
   .page { background: #fffefb; }
   .litpaper { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
   .madeby { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-family: "Gaegu", cursive; font-size: 17px; color: #b8a39b; }
-  .inside-right > *:not(.litpaper):not(.spine) { position: relative; }
+  .inside-right > *:not(.litpaper):not(.spine) { position: relative; z-index: 1; }
+  /* Chrome/Firefox on desktop keep the live lit-paper canvas under the writing, so the writing gets its own layer.
+     Safari (every iPhone browser, and Safari on Mac) bakes that paper into a background picture instead (card-scene.js),
+     and must NOT get the extra layer: iOS draws it at the wrong depth, so the message shows through the closed cover
+     or disappears once the card opens. */
+  :root:not(.baked-paper) .inside-right > *:not(.litpaper):not(.spine) { transform: translateZ(1px); }
+  .baked-paper #insideRightPaper { visibility: hidden; }
   .shadowy { box-shadow: 0 1px 1px rgba(0,0,0,.08), 0 22px 40px -14px rgba(80,40,30,.45); }
 
   .front svg.illus { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -128,6 +134,15 @@
   .scene.out .envelope { transform: translateY(620px) rotate(6deg); opacity: 0; pointer-events: none; }
   .scene.open .card-shift { transform: translateX(150px); }
   .scene.open .cover { transform: rotateY(-177deg); }
+  /* Some browsers ignore backface-visibility on faces that hold a live canvas or their own layer, so the back of the
+     cover (or the message) bleeds through the front. Hide each face outright while it's turned away, switching
+     at the moment the cover passes edge-on (0.49s into the 1.15s turn). */
+  .face.front { visibility: visible; transition: visibility 0s linear .49s; }
+  .scene.open .face.front { visibility: hidden; }
+  .face.back { visibility: hidden; transition: visibility 0s linear .49s; }
+  .scene.open .face.back { visibility: visible; }
+  .inside { visibility: hidden; transition: visibility 0s linear 1.15s; }   /* hide only once the cover has fully closed */
+  .scene.open .inside { visibility: visible; transition-delay: 0s; }
   .scene.instant * { transition: none !important; }
   .scene.shake .card-shift { animation: shakeCard .55s ease-out; }
   .defs { position: absolute; width: 0; height: 0; overflow: hidden; }

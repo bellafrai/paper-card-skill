@@ -44,6 +44,7 @@ function xidArt() {
   s += L(2, `<path d="M9 268 Q90 252 160 262 T291 256 L291 388 Q291 391 288 391 L12 391 Q9 391 9 388Z" fill="#f8f6f1"/>
     <g clip-path="url(#insetClip)">${marks(r, 30, () => [14 + r() * 272, 272 + r() * 110], '#e6ebeb', 24, 4, 2, .7)}</g>`);
   // soft contact shadow under the hero
+  // contact shadow under the subject: move or resize it to sit under your figure (don't add a second one)
   s += `<g filter="url(#xidShadow)" opacity=".45"><ellipse cx="150" cy="352" rx="60" ry="6" fill="#b9c8cf"/></g>`;
 
   // ---- the hero, back to front: far limbs, body, near limbs, head, scarf, near hand (layers ~4-14) ----
@@ -66,6 +67,7 @@ const XIDLIVE = (() => {
   const lid = t => { const P = 3.8, n = Math.floor(t / P), u = t - n * P;
     const one = v => v < 0 || v > .2 ? 0 : Math.sin(Math.PI * v / .2);
     return Math.max(one(u - 2.6), n % 3 === 2 ? one(u - 2.95) : 0); };
+  // eye colour: '#2b2b2b' reads as near-black; match the photo (e.g. warm brown for most dogs) in both places below
   function eyes(c, t) {
     const k = lid(t);
     for (const [x, y] of XID.eyes) {
@@ -110,6 +112,7 @@ const XIDLIVE = (() => {
 })();
 
 CARD_DESIGNS.xid = {
+  // to/from fill the inside's "love, <from>" line: use the names the user gave, or leave from: '' to drop it
   name: XID.name, to: 'You', from: 'Me',
   msg: XID.greeting,
   art: xidArt,

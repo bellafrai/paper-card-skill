@@ -63,7 +63,7 @@ Lessons marked (fb) came straight from the user's feedback; keep adding to this 
 - [ ] `msg` is cute, cheesy, Christmas-y, tied to the picture, has a rhyme or pun, <= ~120 characters (fb). `name` is 1-3 words.
 
 ## H. Technical
-- [ ] `scripts/errcheck.sh` says `design: found` and `errors: []` (a broken design silently shows the globe card instead).
+- [ ] `scripts/preview.mjs` renders the card with no error line (it names the failing file and line, and catches a design that silently fell back to another card).
 - [ ] All globals and SVG ids are prefixed with the design id (no clashes with other designs).
 - [ ] Deterministic art (`rng(seed)`, no `Math.random()` in `art`/`inside`).
 - [ ] Verify the hover or touch response on the live card. Capture a zoomed front for a draft, the open card

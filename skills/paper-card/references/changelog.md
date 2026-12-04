@@ -24,3 +24,8 @@
 - 2026-12-02 v1.11: define one motif from the source photo early. Batch previews share Chrome and load each design in its own tab. Errors identify the card, the stage and the source location when available. On the four existing photo drafts, both views for all cards exported in 12–13 seconds.
 
 - 2026-12-05 v2.0: published as a standalone, agent-agnostic skill (`paper-card`). The card engine now ships in `assets/starter`, and `scripts/new.sh` creates a card project when the folder is empty.
+- 2026-12-05 v2.1: fresh-agent test from the published repo (yellow Lab photo, ~4 min, every script worked first
+  time). Added `touch` mode to preview.mjs so the interaction can be checked headless, an output folder for
+  shots.sh, 127.0.0.1 everywhere, background-server and to/from notes; removed errcheck.sh (preview.mjs already
+  reports per-card errors). Engine: faces turned away are hidden outright and Safari/touch screens bake the inside
+  paper, so the message never shows through the closed cover or goes blank on iPhones.
