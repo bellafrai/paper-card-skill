@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Card dev view</title>
+<!-- Dev page for working on one design: dev.html?d=sled&state=out   (state: sealed | out | open)
+     Add &zoom=1 to show only the card front, big, with no tilt. -->
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="card-engine.css" />
+<style>
+  html, body { margin: 0; height: 100%; background: #faf8f5; font-family: "Nunito", sans-serif; }
+  .stage { position: fixed; inset: 0; }
+  body.zoom .hint { display: none; }
+</style>
+</head>
+<body>
+<script src="card-engine.js"></script>
+<template id="card-designs">
+<script src="designs/globe.js"></script>
+<script src="designs/sled.js"></script>
+<script src="designs/ski.js"></script>
+<script src="designs/nut.js"></script>
+<script src="designs/cozy.js"></script>
+</template>
+<script>
+  const q = new URLSearchParams(location.search);
+  const id = q.get('d') || 'globe';
+  const designScripts = [...document.querySelector('#card-designs').content.querySelectorAll('script')]
+    .map(script => script.getAttribute('src'));
+
+  function loadScript(path) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.async = false;
+      script.src = path;
+      script.onload = resolve;
+      script.onerror = () => reject(new Error(`Could not load ${path}`));
+      document.body.append(script);
+    });
+  }
+
+  async function setupPreview() {
+    const isolated = q.get('preview') === '1';
+    const designPath = `designs/${id}.js`;
+    if (isolated && (!DESIGN_ORDER.includes(id) || !designScripts.includes(designPath))) {
+      throw new Error(`Register "${id}" in card-engine.js and dev.html first.`);
+    }
+    await Promise.all((isolated ? [designPath] : designScripts).map(loadScript));
+    if (isolated && !CARD_DESIGNS[id]) {
+      throw new Error(`${designPath} did not define CARD_DESIGNS["${id}"].`);
+    }
+    await loadScript('card-scene.js');
+    const d = DESIGNS.find(design => design.id === id) || DESIGNS[0];
+    Card.set({ design: d.id, to: d.to, msg: d.msg, from: d.from, env: 0 });
+    Card.show(q.get('state') || 'out');
+    if (q.get('zoom')) document.body.classList.add('zoom');
+    fit();
+    await Promise.all([Card.ready, document.fonts.ready]);
+    window.__ready = true;
+    document.title = 'ready';
+  }
+
+  setupPreview().catch(error => {
+    window.__previewError = error.message;
+    console.error(error);
+  });
+</script>
+</body>
+</html>
